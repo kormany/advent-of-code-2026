@@ -1,0 +1,10 @@
+{
+    "name": "advent-of-code-2026",
+    "version": "1.0.0",
+    "description": "Advent of Code 2026 solutions written in JavaScript.",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "solve": "node run.js"
+    }
+}
