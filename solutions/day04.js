@@ -7,7 +7,6 @@ function calculateShortestInstructionLength(line) {
             for (let k = 0; k < i && i * j + k < line.length; k++) {
                 if (line[i * j + k] === "?")
                     continue;
-
                 if (pattern[k] === "?")
                     pattern[k] = line[i * j + k];
                 else if (pattern[k] !== line[i * j + k])
