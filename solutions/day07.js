@@ -103,10 +103,12 @@ function findPosition(id, instructions) {
 export function part1(input) {
     input = input.trim().split(/\r?\n/);
     const instructions = new Set();
+
     for (let i = 0; i < input.length; i++) {
         instructions.add(input[i].split(" "));
     }
-    let shovelLocation = find('SHOVEL', instructions);
+    
+    const shovelLocation = find('SHOVEL', instructions);
     return `${shovelLocation.join(",")}`;
 }
 
