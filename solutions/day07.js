@@ -82,7 +82,10 @@ function findPosition(id, instructions) {
 
         if (c == n - 1)
             return [matrix[r][n] / matrix[r][c],
-                matrix[r][n + 1] / matrix[r][c]];
+                matrix[r][n + 1] / matrix[r][c]].map(value => {
+                    const rounded = Math.round(value);
+                    return Math.abs(value - rounded) < 1e-7 ? rounded : value;
+                });
 
         for (let i = r + 1; i < matrix.length; i++) {
             if (Math.abs(matrix[i][c]) < 0.0000000001)
@@ -105,7 +108,7 @@ export function part1(input) {
     for (let i = 0; i < input.length; i++) {
         instructions.add(input[i].split(" "));
     }
-    
+
     const shovelLocation = find('SHOVEL', instructions);
     return `${shovelLocation.join(",")}`;
 }
@@ -119,5 +122,6 @@ export function part2(input) {
     }
 
     const location = findPosition("X", instructions);
+    if (!location) throw new Error("Cannot determine X coordinates.");
     return location.join(",");
 }

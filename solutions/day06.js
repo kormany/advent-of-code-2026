@@ -1,21 +1,18 @@
 function getConnections(input) {
     const connections = new Map();
-    const lines = input.trim().split(/\r?\n/);
 
-    for (const line of lines) {
+    function connect(a, b) {
+        if (!connections.has(a)) connections.set(a, new Set());
+        connections.get(a).add(b);
+    }
+
+    for (const line of input.trim().split(/\r?\n/)) {
         const [left, right] = line.split("-");
         const source = Number(left);
-        const targets = right.split(",").map(Number);
 
-        if (!connections.has(source))
-            connections.set(source, []);
-
-        for (const target of targets) {
-            if (!connections.has(target))
-                connections.set(target, []);
-
-            connections.get(source).push(target);
-            connections.get(target).push(source);
+        for (const target of right.split(",").map(Number)) {
+            connect(source, target);
+            connect(target, source);
         }
     }
 
@@ -23,122 +20,81 @@ function getConnections(input) {
 }
 
 function getGraph(connections) {
-    const processedNodes = new Set();
-    const gridSideLength = Math.sqrt(connections.size);
-    const graph = Array.from({ length: gridSideLength },
-        () => new Array(gridSideLength).fill(0));
+    const size = Math.sqrt(connections.size);
+    const graph = Array.from({ length: size }, () => new Array(size));
+    const processed = new Set();
 
-    for (const [node, neighbors] of connections) {
-        if (neighbors.length == 2) {
-            graph[0][0] = node;
-            processedNodes.add(node);
-            break;
-        }
-    }
+    graph[0][0] = [...connections].find(
+        ([, neighbors]) => neighbors.size === 2
+    )[0];
+    processed.add(graph[0][0]);
 
-    for (let i = 0; i < gridSideLength; i++) {
-        for (let j = 0; j < gridSideLength; j++) {
-            if (i == 0 && j == 0)
-                continue;
+    for (let i = 0; i < size; i++) {
+        for (let j = 0; j < size; j++) {
+            if (i === 0 && j === 0) continue;
 
-            for (const [node, neighbors] of connections) {
-                if (processedNodes.has(node))
-                    continue;
+            const previous = i === 0 ? graph[i][j - 1] : graph[i - 1][j];
 
-                if (i == 0) {
-                    if (neighbors.length >= 4 ||
-                        !neighbors.includes(graph[i][j - 1]))
-                        continue;
-                } else if (j == 0) {
-                    if (neighbors.length >= 4 ||
-                        !neighbors.includes(graph[i - 1][j]))
-                        continue;
-                } else {
-                    if (!neighbors.includes(graph[i][j - 1]) ||
-                        !neighbors.includes(graph[i - 1][j]))
-                        continue;
-                }
+            const next = [...connections.get(previous)].find(
+                node =>
+                    !processed.has(node) &&
+                    (i !== 0 || connections.get(node).size < 4)
+            );
 
-                graph[i][j] = node;
-                processedNodes.add(node);
-                break;
-            }
+            if (next === undefined)
+                throw new Error("Cannot reconstruct the grid.");
+
+            graph[i][j] = next;
+            processed.add(next);
         }
     }
 
     return graph;
 }
 
-function rotateClockwise(graph) {
-    return graph[0].map((_, i) =>
-        graph.map(row => row[i]).reverse());
+function getPositions(graph) {
+    const positions = new Map();
+
+    for (let i = 0; i < graph.length; i++) {
+        for (let j = 0; j < graph[i].length; j++) {
+            positions.set(graph[i][j], [i, j]);
+        }
+    }
+
+    return positions;
 }
 
-function flipHorizontal(graph) {
-    return graph.map(row => [...row].reverse());
+function subtract(a, b) {
+    return [a[0] - b[0], a[1] - b[1]];
+}
+
+function cross(a, b) {
+    return a[0] * b[1] - a[1] * b[0];
 }
 
 export function part1(input) {
-    const connections = getConnections(input);
-    const processedNodes = new Set();
+    const graph = getGraph(getConnections(input));
+    const center = Math.floor(graph.length / 2);
 
-    for (const [node, neighbors] of connections) {
-        if (neighbors.length < 4) {
-            connections.delete(node);
-            processedNodes.add(node);
-        }
-    }
-
-    while (connections.size > 1) {
-        const nodesToRemove = new Set();
-
-        for (const [node, neighbors] of connections) {
-            let countProcessedNeighbors = 0;
-            for (const processedNode of processedNodes) {
-                if (neighbors.includes(processedNode))
-                    countProcessedNeighbors++;
-            }
-            if (countProcessedNeighbors >= 2)
-                nodesToRemove.add(node);
-        }
-        for (const node of nodesToRemove) {
-            connections.delete(node);
-            processedNodes.add(node);
-        }
-    }
-
-    return connections.keys().next().value;
+    return graph[center][center];
 }
 
 export function part2(input) {
-    const connections = getConnections(input);
-    let graph = getGraph(connections);
-    for (let n = 0; n < 8; n++) {
-        let diff1, diff2, diff3, light;
-        for (let i = 0; i < graph.length; i++) {
-            for (let j = 0; j < graph[0].length; j++) {
-                if (graph[i][j] == 1) {
-                    diff1 = [47 - i, 30 - j];
-                } else if (graph[i][j] == 2) {
-                    diff2 = [29 - i, 59 - j];
-                } else if (graph[i][j] == 3) {
-                    diff3 = [56 - i, 35 - j];
-                } else if (graph[i][j] == 2026) {
-                    light = [i, j];
-                }
-            }
-        }
+    const graph = getGraph(getConnections(input));
+    const positions = getPositions(graph);
+    const origin = positions.get(1);
+    const a = subtract(positions.get(2), origin);
+    const b = subtract(positions.get(3), origin);
+    const target = subtract(positions.get(2026), origin);
+    const determinant = cross(a, b);
 
-        if (diff1[0] === diff2[0] && diff2[0] === diff3[0]
-            && diff1[1] === diff2[1] && diff2[1] === diff3[1]) {
-            return (light[0] + diff1[0]) + "," + (light[1] + diff1[1]);
-        }
+    if (determinant === 0)
+        throw new Error("The reference lights are collinear.");
 
-    graph = rotateClockwise(graph);
+    const u = cross(target, b) / determinant;
+    const v = cross(a, target) / determinant;
+    const x = 47 - 18 * u + 9 * v;
+    const y = 30 + 29 * u + 5 * v;
 
-    if (n === 3)
-        graph = flipHorizontal(graph);
-    }
-
-    return;
+    return [Math.round(x), Math.round(y)].join(",");
 }
