@@ -41,9 +41,6 @@ function getGraph(connections) {
                     (i !== 0 || connections.get(node).size < 4)
             );
 
-            if (next === undefined)
-                throw new Error("Cannot reconstruct the grid.");
-
             graph[i][j] = next;
             processed.add(next);
         }
@@ -87,9 +84,6 @@ export function part2(input) {
     const b = subtract(positions.get(3), origin);
     const target = subtract(positions.get(2026), origin);
     const determinant = cross(a, b);
-
-    if (determinant === 0)
-        throw new Error("The reference lights are collinear.");
 
     const u = cross(target, b) / determinant;
     const v = cross(a, target) / determinant;

@@ -122,6 +122,6 @@ export function part2(input) {
     }
 
     const location = findPosition("X", instructions);
-    if (!location) throw new Error("Cannot determine X coordinates.");
+
     return location.join(",");
 }
