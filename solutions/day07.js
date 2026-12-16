@@ -96,8 +96,6 @@ function findPosition(id, instructions) {
 
         r++;
     }
-
-    throw new Error(`Cannot determine position of ${id}.`);
 }
 
 export function part1(input) {
