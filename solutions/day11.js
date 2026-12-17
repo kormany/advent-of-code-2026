@@ -23,7 +23,6 @@ export function part1(input) {
                 }
             }
         }
-        console.log(acc);
     }
 
     return acc;
